@@ -101,7 +101,7 @@ function updateUserUI() {
     $('userRole').textContent = '—';
     $('userAvatar').textContent = 'PF';
     $('headerAvatar').textContent = 'PF';
-    $('welcomeHeading').textContent = 'Welcome back ✦';
+    $('welcomeHeading').textContent = 'Dashboard';
     return;
   }
   const initials = currentUser.username.slice(0, 2).toUpperCase();
@@ -109,7 +109,7 @@ function updateUserUI() {
   $('userRole').textContent = currentUser.isAdmin ? 'Admin' : 'Operator';
   $('userAvatar').textContent = initials;
   $('headerAvatar').textContent = initials;
-  $('welcomeHeading').textContent = `Good day, ${currentUser.username} ✦`;
+  $('welcomeHeading').textContent = `Dashboard — ${currentUser.username}`;
 
   const adminOnly = currentUser.isAdmin;
   $('newTariffBtn').style.display = adminOnly ? '' : 'none';
