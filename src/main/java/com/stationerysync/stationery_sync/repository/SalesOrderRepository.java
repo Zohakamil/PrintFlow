@@ -11,4 +11,6 @@ public interface SalesOrderRepository extends JpaRepository<SalesOrder, Integer>
     List<SalesOrder> findByOrderTimestampBetween(LocalDateTime from, LocalDateTime to);
 
     List<SalesOrder> findByOrderTimestampBetweenOrderByOrderTimestampDesc(LocalDateTime from, LocalDateTime to);
+
+    List<SalesOrder> findAllByOrderByOrderTimestampDesc();
 }

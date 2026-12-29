@@ -39,14 +39,15 @@ public class OrderController {
         return orderService.search(id, null, null).get(0);
     }
 
-    // FR-10: search by id or date
+    // FR-10: search by id, date, or all=true
     @GetMapping("/orders")
     public List<OrderResponse> search(
             @RequestParam(required = false) Integer id,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam(required = false, defaultValue = "false") boolean all) {
         LocalDateTime from = (date == null) ? null : date.atStartOfDay();
         LocalDateTime to   = (date == null) ? null : date.plusDays(1).atStartOfDay();
-        return orderService.search(id, from, to);
+        return orderService.search(id, from, to, all);
     }
 
     // FR-12: cancel

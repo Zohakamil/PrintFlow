@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PrintFlow TPS — Stationery Sync</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="loginOverlay" class="login-overlay">
+    <form id="loginForm" class="login-card">
+      <div class="brand" style="padding:0 0 18px">
+        <span class="logo">PF</span>
+        <div><b>PrintFlow TPS</b><small>Stationery Sync</small></div>
+      </div>
+      <h2>Sign in</h2>
+      <p class="muted" style="margin-bottom:16px">Connect to the shop transaction processing system.</p>
+      <label class="field-label">Username
+        <input id="loginUser" required autocomplete="username" placeholder="operator or admin">
+      </label>
+      <label class="field-label">Password
+        <input id="loginPass" type="password" required autocomplete="current-password" placeholder="Enter password">
+      </label>
+      <p id="loginError" class="login-error" hidden></p>
+      <button type="submit" class="primary fullbtn" id="loginBtn">Sign in →</button>
+      <div class="tip" style="margin-top:16px">
+        Default demo accounts:<br>
+        <b>operator</b> / <code>op123</code> (orders &amp; pricing)<br>
+        <b>admin</b> / <code>admin123</code> (also edit tariffs &amp; discounts)
+      </div>
+    </form>
+  </div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="logo">PF</span>
+      <div><b>PrintFlow</b><small>TPS Management</small></div>
+    </div>
+    <p class="label">WORKSPACE</p>
+    <nav>
+      <button class="nav active" data-page="dashboard">▦ Dashboard</button>
+      <button class="nav" data-page="new-order">＋ New Order (TPS)</button>
+      <button class="nav" data-page="calculator">⌗ Price Calculator</button>
+      <button class="nav" data-page="orders">▤ Orders</button>
+      <button class="nav" data-page="services">▧ Tariffs &amp; Discounts</button>
+      <button class="nav" data-page="reports">▥ Reports</button>
+      <button class="nav" data-page="settings">⚙ Settings</button>
+    </nav>
+    <div class="help">
+      <b>Need a hand?</b>
+      <p>Connected live to MySQL via Spring Boot REST API.</p>
+      <button id="help">View quick guide ↗</button>
+    </div>
+    <div class="profile">
+      <span class="avatar" id="userAvatar">PF</span>
+      <div style="flex:1;min-width:0">
+        <b id="userName">Not signed in</b>
+        <small id="userRole">—</small>
+      </div>
+      <button id="logoutBtn" class="link" title="Sign out">Exit</button>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <button id="menu" class="mobile">☰</button>
+      <div class="crumb">Workspace <span>/</span> <b id="crumb">Dashboard</b></div>
+      <input id="globalSearch" placeholder="Search order ID...">
+      <span class="avatar" id="headerAvatar">PF</span>
+    </header>
+
+    <div class="content">
+      <!-- DASHBOARD -->
+      <section class="page active" id="dashboard">
+        <div class="heading">
+          <div>
+            <p class="eyebrow">SHOP OVERVIEW</p>
+            <h1 id="welcomeHeading">Welcome back ✦</h1>
+            <p class="muted">Live snapshot from your MySQL database.</p>
+          </div>
+          <button class="primary" data-goto="new-order">＋ Create new order</button>
+        </div>
+        <div class="stats">
+          <article><span>Total orders</span><strong id="statOrders">0</strong><small>All recorded transactions</small></article>
+          <article><span>Today's revenue</span><strong id="statRevenue">Rs. 0.00</strong><small class="green">Completed orders today</small></article>
+          <article><span>Active tariffs</span><strong id="statTariffs">0</strong><small>Available services</small></article>
+          <article><span>Cancelled orders</span><strong id="statCancelled">0</strong><small>Preserved in audit trail</small></article>
+        </div>
+        <div class="two">
+          <article class="panel">
+            <div class="panelhead">
+              <div><h2>Recent orders</h2><p class="muted">Latest print jobs in MySQL</p></div>
+              <button class="link" data-goto="orders">View all →</button>
+            </div>
+            <div class="scroll">
+              <table>
+                <thead><tr><th>ORDER ID</th><th>ITEMS</th><th>DATE</th><th>AMOUNT</th><th>STATUS</th></tr></thead>
+                <tbody id="recent"></tbody>
+              </table>
+            </div>
+          </article>
+          <article class="panel">
+            <h2>Order status</h2>
+            <p class="muted">Completed vs cancelled</p>
+            <div id="statusSummary" class="statuslist"></div>
+            <div class="tip">Cancelled orders remain stored in <code>Sales_Orders</code> for transaction integrity (no hard deletes).</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- NEW ORDER -->
+      <section class="page" id="new-order">
+        <div class="heading">
+          <div>
+            <p class="eyebrow">TRANSACTION PROCESSING</p>
+            <h1>Create new order</h1>
+            <p class="muted">Add one or more items. Pricing &amp; discounts are calculated live by the server.</p>
+          </div>
+        </div>
+        <div class="orderlayout">
+          <div class="panel form">
+            <h2>1. Add item to cart</h2>
+            <div class="fields">
+              <label class="wide">Service tariff
+                <select id="orderTariff"></select>
+              </label>
+              <label>Quantity (pages / units)
+                <input id="orderQty" type="number" min="1" value="10">
+              </label>
+              <label style="justify-content:flex-end">
+                <span>&nbsp;</span>
+                <button type="button" class="secondary" id="addItemBtn">＋ Add item to order</button>
+              </label>
+            </div>
+            <hr>
+            <h2>2. Order items</h2>
+            <div class="scroll">
+              <table>
+                <thead><tr><th>SERVICE</th><th>SIZE / MODE</th><th>QTY</th><th>RATE</th><th>DISC %</th><th>SUBTOTAL</th><th></th></tr></thead>
+                <tbody id="cartBody"></tbody>
+              </table>
+            </div>
+            <div class="actions">
+              <button type="button" class="secondary" id="clearCartBtn">Clear cart</button>
+              <button type="button" class="primary" id="submitOrderBtn">Place cash order →</button>
+            </div>
+          </div>
+
+          <aside class="panel estimate">
+            <h2>⌗ Live server quote</h2>
+            <p class="muted">Calculated via <code>POST /api/price</code></p>
+            <hr>
+            <div class="line"><span>Items in cart</span><b id="estItemsCount">0</b></div>
+            <div class="line"><span>Payment mode</span><b>CASH</b></div>
+            <div class="line"><span>Transaction status</span><b>COMPLETED</b></div>
+            <div class="total"><span>Estimated total</span><b id="estTotal">Rs. 0.00</b></div>
+            <p class="muted tiny" id="estHint">Add items to calculate exact total with active discount rules.</p>
+            <div class="tip">Orders are written atomically in a single DB transaction (<code>Sales_Orders</code> + <code>Order_Items</code>).</div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- CALCULATOR -->
+      <section class="page" id="calculator">
+        <div class="heading">
+          <div>
+            <p class="eyebrow">QUICK TOOLS</p>
+            <h1>Price calculator</h1>
+            <p class="muted">Get a real-time quote from the backend without creating an order.</p>
+          </div>
+        </div>
+        <div class="two">
+          <div class="panel form">
+            <h2>Specifications</h2>
+            <div class="fields">
+              <label class="wide">Service tariff
+                <select id="calcTariff"></select>
+              </label>
+              <label class="wide">Quantity (pages / units)
+                <input id="calcQty" type="number" min="1" value="50">
+              </label>
+            </div>
+          </div>
+          <div class="panel result">
+            <p>SERVER QUOTE</p>
+            <strong id="calcTotal">Rs. 0.00</strong>
+            <p>Includes active bulk discount rules.</p>
+            <hr>
+            <div class="line"><span>Unit rate</span><b id="calcRate">Rs. 0.00</b></div>
+            <div class="line"><span>Discount applied</span><b id="calcDisc">0%</b></div>
+            <div class="line"><span>Gross amount</span><b id="calcGross">Rs. 0.00</b></div>
+            <button class="secondary fullbtn" id="calcToOrderBtn">Add this item to order →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ORDERS -->
+      <section class="page" id="orders">
+        <div class="heading">
+          <div>
+            <p class="eyebrow">ORDER MANAGEMENT</p>
+            <h1>Orders</h1>
+            <p class="muted">Search by order ID, filter by date, inspect receipts, or cancel orders.</p>
+          </div>
+          <button class="primary" data-goto="new-order">＋ New order</button>
+        </div>
+        <div class="panel tablepanel">
+          <div class="toolbar">
+            <input id="orderSearch" placeholder="Order ID (e.g. 12)">
+            <input id="orderDate" type="date" title="Filter by date">
+            <select id="filterStatus">
+              <option value="">All statuses</option>
+              <option value="COMPLETED">COMPLETED</option>
+              <option value="CANCELLED">CANCELLED</option>
+            </select>
+            <button class="secondary" id="applyOrderFilter">Search</button>
+            <button class="secondary" id="showAllOrders">Show all</button>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>ORDER ID</th><th>ITEMS</th><th>DATE / TIME</th><th>PAYMENT</th><th>AMOUNT</th><th>STATUS / ACTION</th></tr></thead>
+              <tbody id="ordersTable"></tbody>
+            </table>
+          </div>
+          <p class="muted footnote">Showing live records from MySQL <code>Sales_Orders</code> &amp; <code>Order_Items</code>.</p>
+        </div>
+      </section>
+
+      <!-- SERVICES & DISCOUNTS -->
+      <section class="page" id="services">
+        <div class="heading">
+          <div>
+            <p class="eyebrow">SHOP CONFIGURATION</p>
+            <h1>Tariffs &amp; discount rules</h1>
+            <p class="muted">View all services and bulk discount tiers.</p>
+          </div>
+          <button class="primary" id="newTariffBtn">＋ Add tariff</button>
+        </div>
+        <div class="notice" id="adminNotice">ⓘ Viewing live tariffs and discount rules from the database.</div>
+        <div class="panel tablepanel">
+          <div class="panelhead" style="padding:18px 18px 0">
+            <div><h2>Service tariffs</h2><p class="muted">Active &amp; inactive pricing rows</p></div>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>ID</th><th>SERVICE</th><th>SIZE</th><th>COLOR</th><th>UNIT RATE</th><th>STATUS</th><th>ACTION</th></tr></thead>
+              <tbody id="tariffsTable"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel tablepanel">
+          <div class="panelhead" style="padding:18px 18px 0">
+            <div><h2>Discount rules</h2><p class="muted">Applied when item quantity strictly exceeds minimum quantity</p></div>
+            <button class="secondary" id="newDiscountBtn">＋ Add discount rule</button>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>ID</th><th>SERVICE</th><th>MIN QTY (&gt;)</th><th>DISCOUNT %</th><th>STATUS</th><th>ACTION</th></tr></thead>
+              <tbody id="discountsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section class="page" id="reports">
+        <div class="heading">
+          <div>
+            <p class="eyebrow">BUSINESS INSIGHTS</p>
+            <h1>Reports</h1>
+            <p class="muted">Live summary calculated from completed MySQL orders.</p>
+          </div>
+          <button class="primary" id="export">↓ Export CSV</button>
+        </div>
+        <div class="stats">
+          <article><span>Total orders</span><strong id="repOrders">0</strong></article>
+          <article><span>Completed sales</span><strong id="repSales">Rs. 0.00</strong></article>
+          <article><span>Average order</span><strong id="repAverage">Rs. 0.00</strong></article>
+          <article><span>Cancelled</span><strong id="repCancelled">0</strong></article>
+        </div>
+        <div class="panel">
+          <h2>Service breakdown (completed items)</h2>
+          <div id="breakdown" class="statuslist"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="page" id="settings">
+        <div class="heading">
+          <div>
+            <p class="eyebrow">PREFERENCES</p>
+            <h1>Settings</h1>
+            <p class="muted">Display preferences and live backend status.</p>
+          </div>
+        </div>
+        <div class="two">
+          <form class="panel form" id="settingsForm">
+            <h2>Display settings</h2>
+            <label>Shop name<input id="shopName" value="PrintFlow TPS"></label>
+            <label>Currency symbol
+              <select id="currency">
+                <option value="Rs.">PKR — Pakistani Rupee (Rs.)</option>
+                <option value="PKR">PKR</option>
+                <option value="$">USD — US Dollar ($)</option>
+              </select>
+            </label>
+            <label>API base URL (leave empty for same server)
+              <input id="apiBaseUrl" placeholder="https://your-backend.onrender.com">
+            </label>
+            <button class="primary" type="submit">Save settings</button>
+          </form>
+          <div class="panel">
+            <h2>System integration</h2>
+            <div class="integration"><b>✓ HTML / CSS / JavaScript</b><p>Connected directly to REST API with HTTP Basic authentication.</p></div>
+            <div class="integration"><b id="healthStatus">○ Checking backend API...</b><p>Live check via <code>GET /api/health</code>.</p></div>
+            <div class="integration"><b>✓ MySQL Database</b><p>All reads, orders, cancellations, tariffs, and discounts persist in MySQL.</p></div>
+            <button class="secondary fullbtn" id="recheckHealth">Re-check API connection</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>© 2026 PrintFlow TPS <span>Stationery Sync · DBMS Course Project</span></footer>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- RECEIPT / ORDER DETAIL DIALOG -->
+  <dialog id="detail">
+    <div class="dialoghead">
+      <h2 id="detailTitle">Order receipt</h2>
+      <button id="closeDetail" type="button">×</button>
+    </div>
+    <div id="detailBody"></div>
+  </dialog>
+
+  <!-- TARIFF DIALOG -->
+  <dialog id="tariffDialog">
+    <div class="dialoghead">
+      <h2 id="tariffDialogTitle">Add tariff</h2>
+      <button id="closeTariff" type="button">×</button>
+    </div>
+    <form id="tariffForm" class="form" style="padding:12px 0 0">
+      <input type="hidden" id="tId">
+      <div class="fields">
+        <label>Service type (max 10 chars)
+          <input id="tService" maxlength="10" required placeholder="PRINT">
+        </label>
+        <label>Paper size (max 5 chars)
+          <input id="tSize" maxlength="5" required placeholder="A4">
+        </label>
+        <label>Color mode (max 5 chars)
+          <input id="tColor" maxlength="5" required placeholder="BW">
+        </label>
+        <label>Unit rate
+          <input id="tRate" type="number" step="0.01" min="0.01" required placeholder="8.00">
+        </label>
+        <label class="wide" style="flex-direction:row;align-items:center;gap:8px">
+          <input id="tActive" type="checkbox" checked style="width:auto"> Active tariff
+        </label>
+      </div>
+      <div class="actions">
+        <button type="button" class="secondary" id="cancelTariffBtn">Cancel</button>
+        <button type="submit" class="primary">Save tariff</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- DISCOUNT DIALOG -->
+  <dialog id="discountDialog">
+    <div class="dialoghead">
+      <h2 id="discountDialogTitle">Add discount rule</h2>
+      <button id="closeDiscount" type="button">×</button>
+    </div>
+    <form id="discountForm" class="form" style="padding:12px 0 0">
+      <input type="hidden" id="dId">
+      <div class="fields">
+        <label>Service type (max 10 chars)
+          <input id="dService" maxlength="10" required placeholder="PRINT">
+        </label>
+        <label>Min quantity (strictly &gt;)
+          <input id="dMinQty" type="number" min="0" required placeholder="100">
+        </label>
+        <label>Discount (%)
+          <input id="dPct" type="number" step="0.01" min="0" max="100" required placeholder="10.00">
+        </label>
+        <label style="flex-direction:row;align-items:center;gap:8px;margin-top:20px">
+          <input id="dActive" type="checkbox" checked style="width:auto"> Active rule
+        </label>
+      </div>
+      <div class="actions">
+        <button type="button" class="secondary" id="cancelDiscountBtn">Cancel</button>
+        <button type="submit" class="primary">Save rule</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/script.js"></script>
+</body>
+</html>

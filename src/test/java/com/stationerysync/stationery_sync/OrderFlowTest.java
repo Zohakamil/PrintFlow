@@ -111,6 +111,16 @@ class OrderFlowTest {
         var storedItem = itemRepo.findByOrderId(o.orderId()).get(0);
         assertEquals(0, storedItem.getUnitRate().compareTo(new BigDecimal("30.00")));
         assertEquals(0, storedItem.getDiscountPct().compareTo(new BigDecimal("10.00")));
-    }}
+    }
 
     /** TC-10: cancel keeps the row, status becomes CANCELLED. */
+    @Test
+    void tc10_cancelKeepsRow() {
+        OrderResponse o = orderService.createOrder(
+                new CreateOrderRequest(List.of(new OrderItemrequest(1, 10))));
+        long ordersBefore = orderRepo.count();
+        orderService.cancelOrder(o.orderId());
+        assertEquals(ordersBefore, orderRepo.count());
+        assertEquals("CANCELLED", orderRepo.findById(o.orderId()).orElseThrow().getStatus());
+    }
+}

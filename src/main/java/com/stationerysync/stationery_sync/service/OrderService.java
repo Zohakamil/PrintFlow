@@ -3,16 +3,20 @@ package com.stationerysync.stationery_sync.service;
 import com.stationerysync.stationery_sync.dto.*;
 import com.stationerysync.stationery_sync.entity.OrderItem;
 import com.stationerysync.stationery_sync.entity.SalesOrder;
+import com.stationerysync.stationery_sync.entity.ServiceTariff;
 import com.stationerysync.stationery_sync.exception.NotFoundException;
 import com.stationerysync.stationery_sync.repository.OrderItemRepository;
 import com.stationerysync.stationery_sync.repository.SalesOrderRepository;
+import com.stationerysync.stationery_sync.repository.ServiceTariffRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class OrderService {
@@ -20,13 +24,16 @@ public class OrderService {
     private final PricingService pricingService;
     private final SalesOrderRepository orderRepo;
     private final OrderItemRepository itemRepo;
+    private final ServiceTariffRepository tariffRepo;
 
     public OrderService(PricingService pricingService,
                         SalesOrderRepository orderRepo,
-                        OrderItemRepository itemRepo) {
+                        OrderItemRepository itemRepo,
+                        ServiceTariffRepository tariffRepo) {
         this.pricingService = pricingService;
         this.orderRepo = orderRepo;
         this.itemRepo = itemRepo;
+        this.tariffRepo = tariffRepo;
     }
 
     /** Price-only (used by POST /api/price). No DB write. */
@@ -80,12 +87,22 @@ public class OrderService {
         );
     }
 
-    /** FR-10: search by ID or date range */
+    /** FR-10: search by ID or date range (or all orders when includeAll=true) */
     public List<OrderResponse> search(Integer orderId, LocalDateTime from, LocalDateTime to) {
+        return search(orderId, from, to, false);
+    }
+
+    public List<OrderResponse> search(Integer orderId, LocalDateTime from, LocalDateTime to, boolean includeAll) {
         if (orderId != null) {
             SalesOrder o = orderRepo.findById(orderId)
                     .orElseThrow(() -> new NotFoundException("Order " + orderId + " not found"));
             return List.of(toOrderResponse(o));
+        }
+        if (includeAll) {
+            Map<Integer, ServiceTariff> tariffCache = new HashMap<>();
+            tariffRepo.findAll().forEach(t -> tariffCache.put(t.getTariffId(), t));
+            return orderRepo.findAllByOrderByOrderTimestampDesc()
+                    .stream().map(o -> toOrderResponse(o, tariffCache)).toList();
         }
         if (from == null || to == null) {
             // If no date range, default to today
@@ -93,8 +110,10 @@ public class OrderService {
             from = start;
             to = start.plusDays(1);
         }
+        Map<Integer, ServiceTariff> tariffCache = new HashMap<>();
+        tariffRepo.findAll().forEach(t -> tariffCache.put(t.getTariffId(), t));
         return orderRepo.findByOrderTimestampBetweenOrderByOrderTimestampDesc(from, to)
-                .stream().map(this::toOrderResponse).toList();
+                .stream().map(o -> toOrderResponse(o, tariffCache)).toList();
     }
 
     /** FR-12: cancel — status change only, no deletion (BR-8) */
@@ -138,11 +157,26 @@ public class OrderService {
     }
 
     private OrderResponse toOrderResponse(SalesOrder order) {
+        Map<Integer, ServiceTariff> tariffCache = new HashMap<>();
+        tariffRepo.findAll().forEach(t -> tariffCache.put(t.getTariffId(), t));
+        return toOrderResponse(order, tariffCache);
+    }
+
+    private OrderResponse toOrderResponse(SalesOrder order, Map<Integer, ServiceTariff> tariffCache) {
         List<OrderItem> items = itemRepo.findByOrderId(order.getOrderId());
-        List<OrderItemResponse> itemResponses = items.stream().map(i -> new OrderItemResponse(
-                i.getTariffId(), null, null, null,   // tariff fields not needed for search
-                i.getQuantity(), i.getUnitRate(), i.getDiscountPct(), i.getSubtotal()
-        )).toList();
+        List<OrderItemResponse> itemResponses = items.stream().map(i -> {
+            ServiceTariff t = tariffCache.get(i.getTariffId());
+            return new OrderItemResponse(
+                    i.getTariffId(),
+                    t != null ? t.getServiceType() : null,
+                    t != null ? t.getPaperSize() : null,
+                    t != null ? t.getColorMode() : null,
+                    i.getQuantity(),
+                    i.getUnitRate(),
+                    i.getDiscountPct(),
+                    i.getSubtotal()
+            );
+        }).toList();
         return new OrderResponse(
                 order.getOrderId(), order.getOrderTimestamp(),
                 itemResponses, order.getTotalAmount(),
