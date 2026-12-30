@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>PrintFlow TPS — Stationery Sync</title>
+  <title>PrintFlow</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -11,10 +11,10 @@
     <form id="loginForm" class="login-card">
       <div class="brand" style="padding:0 0 18px">
         <span class="logo">PF</span>
-        <div><b>PrintFlow TPS</b><small>Stationery Sync</small></div>
+        <div><b>PrintFlow</b><small>Print Shop Management</small></div>
       </div>
       <h2>Sign in</h2>
-      <p class="muted" style="margin-bottom:16px">Connect to the shop transaction processing system.</p>
+      <p class="muted" style="margin-bottom:16px">Sign in to manage orders, pricing, and shop reports.</p>
       <label class="field-label">Username
         <input id="loginUser" required autocomplete="username" placeholder="operator or admin">
       </label>
@@ -34,12 +34,12 @@
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <span class="logo">PF</span>
-      <div><b>PrintFlow</b><small>TPS Management</small></div>
+      <div><b>PrintFlow</b><small>Management</small></div>
     </div>
     <p class="label">WORKSPACE</p>
     <nav>
       <button class="nav active" data-page="dashboard">Dashboard</button>
-      <button class="nav" data-page="new-order">New Order (TPS)</button>
+      <button class="nav" data-page="new-order">New Order</button>
       <button class="nav" data-page="calculator">Price Calculator</button>
       <button class="nav" data-page="orders">Orders</button>
       <button class="nav" data-page="services">Tariffs &amp; Discounts</button>
@@ -48,7 +48,7 @@
     </nav>
     <div class="help">
       <b>Need a hand?</b>
-      <p>Connected live to MySQL via Spring Boot REST API.</p>
+      <p>Manage your print shop orders and rates easily.</p>
       <button id="help">Quick guide</button>
     </div>
     <div class="profile">
@@ -76,20 +76,20 @@
           <div>
             <p class="eyebrow">SHOP OVERVIEW</p>
             <h1 id="welcomeHeading">Dashboard</h1>
-            <p class="muted">Live snapshot from your MySQL database.</p>
+            <p class="muted">Overview of your print shop activity.</p>
           </div>
           <button class="primary" data-goto="new-order">＋ Create new order</button>
         </div>
         <div class="stats">
-          <article><span>Total orders</span><strong id="statOrders">0</strong><small>All recorded transactions</small></article>
+          <article><span>Total orders</span><strong id="statOrders">0</strong><small>All recorded orders</small></article>
           <article><span>Today's revenue</span><strong id="statRevenue">Rs. 0.00</strong><small class="green">Completed orders today</small></article>
           <article><span>Active tariffs</span><strong id="statTariffs">0</strong><small>Available services</small></article>
-          <article><span>Cancelled orders</span><strong id="statCancelled">0</strong><small>Preserved in audit trail</small></article>
+          <article><span>Cancelled orders</span><strong id="statCancelled">0</strong><small>Kept in order history</small></article>
         </div>
         <div class="two">
           <article class="panel">
             <div class="panelhead">
-              <div><h2>Recent orders</h2><p class="muted">Latest print jobs in MySQL</p></div>
+              <div><h2>Recent orders</h2><p class="muted">Latest print jobs</p></div>
               <button class="link" data-goto="orders">View all →</button>
             </div>
             <div class="scroll">
@@ -103,7 +103,7 @@
             <h2>Order status</h2>
             <p class="muted">Completed vs cancelled</p>
             <div id="statusSummary" class="statuslist"></div>
-            <div class="tip">Cancelled orders remain stored in <code>Sales_Orders</code> for transaction integrity (no hard deletes).</div>
+            <div class="tip">Cancelled orders remain visible in order history for record keeping.</div>
           </article>
         </div>
       </section>
@@ -112,9 +112,9 @@
       <section class="page" id="new-order">
         <div class="heading">
           <div>
-            <p class="eyebrow">TRANSACTION PROCESSING</p>
+            <p class="eyebrow">ORDER MANAGEMENT</p>
             <h1>Create new order</h1>
-            <p class="muted">Add one or more items. Pricing &amp; discounts are calculated live by the server.</p>
+            <p class="muted">Add one or more items. Prices and discounts are calculated automatically.</p>
           </div>
         </div>
         <div class="orderlayout">
@@ -147,15 +147,15 @@
           </div>
 
           <aside class="panel estimate">
-            <h2>Live server quote</h2>
-            <p class="muted">Calculated via <code>POST /api/price</code></p>
+            <h2>Order summary</h2>
+            <p class="muted">Updates automatically as you add items</p>
             <hr>
             <div class="line"><span>Items in cart</span><b id="estItemsCount">0</b></div>
             <div class="line"><span>Payment mode</span><b>CASH</b></div>
-            <div class="line"><span>Transaction status</span><b>COMPLETED</b></div>
+            <div class="line"><span>Order status</span><b>COMPLETED</b></div>
             <div class="total"><span>Estimated total</span><b id="estTotal">Rs. 0.00</b></div>
-            <p class="muted tiny" id="estHint">Add items to calculate exact total with active discount rules.</p>
-            <div class="tip">Orders are written atomically in a single DB transaction (<code>Sales_Orders</code> + <code>Order_Items</code>).</div>
+            <p class="muted tiny" id="estHint">Add items to see the final total with any applicable bulk discounts.</p>
+            <div class="tip">Bulk discounts are applied automatically when an item meets the minimum quantity.</div>
           </aside>
         </div>
       </section>
@@ -182,7 +182,7 @@
             </div>
           </div>
           <div class="panel result">
-            <p>SERVER QUOTE</p>
+            <p>ESTIMATED TOTAL</p>
             <strong id="calcTotal">Rs. 0.00</strong>
             <p>Includes active bulk discount rules.</p>
             <hr>
@@ -222,7 +222,7 @@
               <tbody id="ordersTable"></tbody>
             </table>
           </div>
-          <p class="muted footnote">Showing live records from MySQL <code>Sales_Orders</code> &amp; <code>Order_Items</code>.</p>
+          <p class="muted footnote">Showing saved orders and receipts.</p>
         </div>
       </section>
 
@@ -268,7 +268,7 @@
           <div>
             <p class="eyebrow">BUSINESS INSIGHTS</p>
             <h1>Reports</h1>
-            <p class="muted">Live summary calculated from completed MySQL orders.</p>
+            <p class="muted">Summary calculated from completed orders.</p>
           </div>
           <button class="primary" id="export">↓ Export CSV</button>
         </div>
@@ -296,7 +296,7 @@
         <div class="two">
           <form class="panel form" id="settingsForm">
             <h2>Display settings</h2>
-            <label>Shop name<input id="shopName" value="PrintFlow TPS"></label>
+            <label>Shop name<input id="shopName" value="PrintFlow"></label>
             <label>Currency symbol
               <select id="currency">
                 <option value="Rs.">PKR — Pakistani Rupee (Rs.)</option>
@@ -304,23 +304,21 @@
                 <option value="$">USD — US Dollar ($)</option>
               </select>
             </label>
-            <label>API base URL (leave empty for same server)
-              <input id="apiBaseUrl" placeholder="https://your-backend.onrender.com">
+            <label style="display:none">API base URL
+              <input id="apiBaseUrl" placeholder="">
             </label>
             <button class="primary" type="submit">Save settings</button>
           </form>
           <div class="panel">
-            <h2>System integration</h2>
-            <div class="integration"><b>✓ HTML / CSS / JavaScript</b><p>Connected directly to REST API with HTTP Basic authentication.</p></div>
-            <div class="integration"><b id="healthStatus">○ Checking backend API...</b><p>Live check via <code>GET /api/health</code>.</p></div>
-            <div class="integration"><b>✓ MySQL Database</b><p>All reads, orders, cancellations, tariffs, and discounts persist in MySQL.</p></div>
-            <button class="secondary fullbtn" id="recheckHealth">Re-check API connection</button>
+            <h2>System status</h2>
+            <div class="integration"><b id="healthStatus">Checking connection...</b><p>Real-time shop system availability.</p></div>
+            <button class="secondary fullbtn" id="recheckHealth">Re-check status</button>
           </div>
         </div>
       </section>
     </div>
 
-    <footer>© 2026 PrintFlow TPS <span>Stationery Sync · DBMS Course Project</span></footer>
+    <footer>© 2026 PrintFlow <span>Print Shop Management</span></footer>
   </main>
 
   <div class="toast" id="toast"></div>

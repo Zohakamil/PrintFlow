@@ -1,8 +1,8 @@
-// PrintFlow TPS — Connected Frontend (Stationery Sync Spring Boot + MySQL API)
+// PrintFlow — Frontend
 const $ = id => document.getElementById(id);
 
 let prefs = JSON.parse(localStorage.getItem('pf_prefs') || 'null') || {
-  name: 'PrintFlow TPS',
+  name: 'PrintFlow',
   currency: 'Rs.',
   apiBase: ''
 };
@@ -266,7 +266,7 @@ function renderCart() {
 
   $('estItemsCount').textContent = String(cart.length);
   $('estTotal').textContent = cash(lastQuote.totalAmount);
-  $('estHint').textContent = 'Live quote verified by backend pricing service.';
+  $('estHint').textContent = 'Totals include any applicable bulk discounts.';
 }
 
 async function refreshCartQuote() {
@@ -391,17 +391,17 @@ async function checkHealth() {
   try {
     const res = await fetch(apiUrl('/api/health'));
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    $('healthStatus').textContent = '✓ Backend API connected';
+    $('healthStatus').textContent = 'Online — Ready';
   } catch (err) {
-    $('healthStatus').textContent = '○ Backend API unreachable';
+    $('healthStatus').textContent = 'Offline — Please try again';
   }
 }
 
 function renderSettings() {
-  $('shopName').value = prefs.name || 'PrintFlow TPS';
+  $('shopName').value = prefs.name || 'PrintFlow';
   $('currency').value = prefs.currency || 'Rs.';
   $('apiBaseUrl').value = prefs.apiBase || '';
-  document.title = prefs.name || 'PrintFlow TPS';
+  document.title = prefs.name || 'PrintFlow';
 }
 
 function showPage(id) {
@@ -652,7 +652,7 @@ $('export').onclick = () => {
 $('settingsForm').onsubmit = e => {
   e.preventDefault();
   prefs = {
-    name: $('shopName').value.trim() || 'PrintFlow TPS',
+    name: $('shopName').value.trim() || 'PrintFlow',
     currency: $('currency').value,
     apiBase: $('apiBaseUrl').value.trim()
   };
@@ -667,11 +667,11 @@ $('settingsForm').onsubmit = e => {
 $('recheckHealth').onclick = checkHealth;
 
 $('help').onclick = () => alert(
-  'PrintFlow TPS Quick Guide\n' +
-  '1. Sign in as operator (op123) or admin (admin123).\n' +
-  '2. Create multi-item orders in "New Order (TPS)" — prices & bulk discounts come live from the backend.\n' +
-  '3. Search, view receipts, or cancel orders in "Orders" (rows are preserved in MySQL).\n' +
-  '4. Admins can add/edit tariffs & discount rules under "Tariffs & Discounts".'
+  'PrintFlow Quick Guide\n' +
+  '1. Sign in as operator or admin.\n' +
+  '2. Create multi-item orders in "New Order" — prices and bulk discounts calculate automatically.\n' +
+  '3. Search, view receipts, or cancel orders in "Orders".\n' +
+  '4. Admins can add or edit tariffs and discount rules under "Tariffs & Discounts".'
 );
 
 // --- INIT ---
