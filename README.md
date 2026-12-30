@@ -1,6 +1,6 @@
-# PrintFlow — Print & Stationery Shop TPS
+# PrintFlow — Print TPS
 
-**PrintFlow** is a full-stack Transaction Processing System (TPS) designed to digitalize day-to-day operations for a stationery and printing shop. It supports role-based access, dynamic pricing with bulk discount rules, atomic multi-item order creation, receipt generation, soft order cancellations, and sales reporting.
+**PrintFlow** is a full-stack Transaction Processing System (TPS) designed to digitise day-to-day operations for a printing shop. It supports role-based access, dynamic pricing with bulk discount rules, atomic multi-item order creation, receipt generation, soft order cancellations, and sales reporting.
 
 ## Features
 
@@ -65,8 +65,8 @@ Tables and initial seed data are created automatically on startup via `src/main/
 Open **http://localhost:8080/** in your browser.
 
 Default demo accounts (configurable via `APP_OPERATOR_*` and `APP_ADMIN_*` environment variables):
-- **Operator:** `operator` / `op123`
-- **Admin:** `admin` / `admin123`
+- **Operator:** `operator` / `op123@`
+- **Admin:** `admin` / `admin123@`
 
 ## Deployment
 
@@ -86,6 +86,4 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for step-by-step free-tier deployment instruc
 | `SPRING_SQL_INIT_MODE` | Set to `always` on first boot to create & seed tables |
 | `APP_CORS_ORIGINS` | Comma-separated allowed CORS origins (optional) |
 
-## Contributors
 
-- 4th Semester DBMS Course Project
